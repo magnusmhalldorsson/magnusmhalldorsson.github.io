@@ -47,8 +47,11 @@ PUB_TYPES = {'article', 'inproceedings', 'incollection'}
 
 VENUE_PREFERENCE = ['STOC', 'SODA', 'PODC', 'ICALP', 'ESA']
 SELECTED_WINDOW_YEARS = 2   # candidate pool: this year and this many before it
-SELECTED_MAX = 5
+SELECTED_MAX = 6
 
+# The "Unreviewed reports" section on the homepage sits OUTSIDE these markers and is
+# maintained by hand: DBLP does not index Hexagon or HAL deposits, so this script will
+# never produce those entries and must never be allowed to own that section.
 INDEX_START = '<!-- BEGIN:selected-papers -->'
 INDEX_END = '<!-- END:selected-papers -->'
 

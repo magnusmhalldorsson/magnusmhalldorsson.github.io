@@ -9,7 +9,7 @@ site* and serves at the root. Any other name serves under `/reponame`.
 
 | | |
 |---|---|
-| `index.html` | the homepage |
+| `index.html` | the homepage; the *Unreviewed reports* section is hand-maintained |
 | `publications.html` | generated — do not hand-edit |
 | `legacy.html` | the old RU page, converted to UTF-8, kept so nothing is lost |
 | `CNAME` | the custom domain. **Do not delete** — removing it drops the domain on the next build |
@@ -31,6 +31,11 @@ only.
 
 Re-run it instead of editing HTML. Hand-maintenance is how the old page ended
 up three years out of date.
+
+The one exception is the *Unreviewed reports* section on the homepage, which lists
+work posted publicly but not refereed. It sits outside the `selected-papers` markers
+and is edited by hand, because DBLP indexes neither Hexagon nor HAL deposits. Move an
+entry out of it once the paper is refereed.
 
 ## Setup, in order
 
