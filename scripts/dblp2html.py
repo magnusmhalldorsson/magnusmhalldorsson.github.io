@@ -79,6 +79,37 @@ def doi_url_of(pub):
     return ''
 
 
+# The date sits after the [v1] marker, separated by a run of closing tags and
+# newlines whose shape differs between a revised paper and a single-version one.
+ARXIV_DATE_RE = re.compile(
+    r'\[v1\](?:\s|<[^>]*>)*[A-Z][a-z]{2},\s*(\d{1,2}\s+\w+\s+\d{4})')
+
+
+def arxiv_date(arxiv_id):
+    """Submission date of an arXiv preprint, as '12 October 2026'.
+
+    DBLP carries only the year, but a preprint with no published version is
+    identified by when it went up, so the homepage shows the full date. Returns
+    '' on any failure; the caller falls back to the year alone.
+    """
+    try:
+        url = 'https://arxiv.org/abs/%s' % arxiv_id
+        req = urllib.request.Request(url, headers={'User-Agent': 'homepage-build'})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            page = resp.read().decode('utf-8', 'replace')
+    except Exception:
+        return ''
+    m = ARXIV_DATE_RE.search(page)
+    if not m:
+        return ''
+    day, month, year = m.group(1).split()
+    full = {'Jan': 'January', 'Feb': 'February', 'Mar': 'March', 'Apr': 'April',
+            'May': 'May', 'Jun': 'June', 'Jul': 'July', 'Aug': 'August',
+            'Sep': 'September', 'Oct': 'October', 'Nov': 'November',
+            'Dec': 'December'}
+    return '%s %s %s' % (int(day), full.get(month[:3], month), year)
+
+
 def venue_of(pub):
     if pub.tag == 'article':
         return pub.findtext('journal', '')
@@ -135,7 +166,18 @@ def selected_papers_block(entries):
     for e in eligible:
         title = html.escape(e['title'])
         head = '<a href="%s">%s</a>' % (html.escape(e['url']), title) if e['url'] else title
-        line = '  <li>%s<span class="venue">%s&nbsp;%s</span>' % (head, html.escape(e['venue']), e['year'])
+        # A preprint with no published version is dated to the day: the posting
+        # date is what identifies it. Published papers keep venue + year.
+        stamp = ''
+        if e['arxiv'] and e['venue'] == 'CoRR':
+            stamp = arxiv_date(e['arxiv'])
+        if stamp:
+            label = 'arXiv&nbsp;%s' % stamp.replace(' ', '&nbsp;')
+        else:
+            label = '%s&nbsp;%s' % (html.escape(e['venue']), e['year'])
+        line = '  <li>%s<span class="venue">%s</span>' % (head, label)
+        if e['arxiv'] and stamp:
+            e = dict(e, arxiv='')  # the title already links to arXiv
         if e['arxiv']:
             line += ' <a class="arxiv" href="https://arxiv.org/abs/%s">arXiv</a>' % e['arxiv']
         if e['authors_excl_self']:
